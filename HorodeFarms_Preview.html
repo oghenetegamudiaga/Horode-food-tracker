@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Horode Farms — Preview</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --forest:#0f2010;--forest-mid:#1a3a1c;--green:#3a7d3e;--green-bright:#4caf52;--green-glow:#6dcf72;
+  --cream:#f5f0e8;--parchment:#ede8dc;--amber:#d4872a;--red:#c0392b;--blue:#1565c0;
+  --tx1:#1a1a18;--tx2:#4a5240;--txm:#7a8272;
+  --bdr:rgba(0,0,0,0.08);--bdrm:rgba(0,0,0,0.14);
+  --r:8px;--rl:14px;
+  --fd:'DM Serif Display',serif;--fb:'Outfit',sans-serif;--fm:'DM Mono',monospace;
+}
+html,body,#root{height:100%;font-family:var(--fb);background:var(--cream);color:var(--tx1);font-size:14px;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.14);border-radius:99px}
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;flex-shrink:0;background:var(--forest);display:flex;flex-direction:column}
+.logo-area{padding:24px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.07)}
+.logo-name{font-family:var(--fd);font-size:20px;color:var(--green-glow);line-height:1.1}
+.logo-sub{font-size:10px;color:rgba(255,255,255,0.28);letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+.nav-area{flex:1;padding:14px 10px;overflow-y:auto}
+.nav-sec{font-size:9px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,0.22);padding:0 10px;margin:14px 0 5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:6px;color:rgba(255,255,255,0.52);font-size:13px;cursor:pointer;transition:all .13s;user-select:none;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.88)}
+.nav-item.active{background:rgba(109,207,114,0.14);color:var(--green-glow)}
+.nav-icon{width:17px;text-align:center;font-size:14px;flex-shrink:0}
+.batch-area{padding:14px;border-top:1px solid rgba(255,255,255,0.06)}
+.batch-lbl{font-size:9px;color:rgba(255,255,255,0.26);text-transform:uppercase;letter-spacing:.09em;margin-bottom:8px}
+.batch-pill{display:flex;align-items:center;justify-content:space-between;background:rgba(109,207,114,0.1);border:1px solid rgba(109,207,114,0.32);border-radius:6px;padding:8px 12px;color:var(--green-glow);font-size:12px;font-weight:500;margin-bottom:4px;cursor:pointer;transition:.12s}
+.batch-pill:hover{background:rgba(109,207,114,0.16)}
+.batch-dot{width:7px;height:7px;border-radius:50%;background:var(--green-bright);box-shadow:0 0 5px var(--green-bright)}
+.batch-dot.off{background:var(--txm);box-shadow:none}
+.batch-add{width:100%;padding:7px;background:transparent;border:1px solid rgba(255,255,255,0.1);border-radius:6px;color:rgba(255,255,255,0.32);font-size:11px;font-family:var(--fb);cursor:pointer;margin-top:4px;transition:.12s}
+.batch-add:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.55)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:white;border-bottom:1px solid var(--bdr);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.page-title{font-family:var(--fd);font-size:24px;color:var(--forest);line-height:1}
+.page-sub{font-size:12px;color:var(--txm);margin-top:3px}
+.topbar-right{font-size:10px;color:var(--txm);text-align:right;font-family:var(--fm);line-height:1.6}
+.body{flex:1;overflow-y:auto;padding:24px 28px;background:var(--cream)}
+.page{display:none}.page.active{display:block}
+.row-between{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.mc{background:white;border-radius:var(--rl);border:1px solid var(--bdr);padding:18px 20px}
+.mc.acc{background:var(--forest)}
+.mc-lbl{font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--txm);margin-bottom:7px}
+.mc.acc .mc-lbl{color:rgba(255,255,255,0.35)}
+.mc-val{font-family:var(--fd);font-size:26px;color:var(--forest);line-height:1}
+.mc.acc .mc-val{color:var(--green-glow)}
+.mc-sub{font-size:11px;color:var(--txm);margin-top:5px}
+.mc.acc .mc-sub{color:rgba(255,255,255,0.28)}
+.section-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.card{background:white;border-radius:var(--rl);border:1px solid var(--bdr);margin-bottom:16px;overflow:hidden}
+.ch{padding:14px 20px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ct{font-size:13px;font-weight:500;color:var(--tx1)}
+.cb{padding:20px}
+.flex{display:flex}.gap2{gap:8px}.gap3{gap:12px}.items-c{align-items:center}.jbet{justify-content:space-between}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:var(--fb);transition:all .13s;white-space:nowrap}
+.btn-p{background:var(--forest);color:white}.btn-p:hover{background:var(--forest-mid)}
+.btn-g{background:var(--green);color:white}.btn-g:hover{background:var(--forest)}
+.btn-o{background:transparent;color:var(--tx2);border:1px solid var(--bdrm)}.btn-o:hover{background:var(--parchment)}
+.btn-d{background:transparent;color:var(--red);border:1px solid rgba(192,57,43,0.18)}.btn-d:hover{background:rgba(192,57,43,0.06)}
+.btn-sm{padding:5px 11px;font-size:11px}
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:600}
+.bg{background:#e8f5e9;color:#27500A}.bb{background:#e3f2fd;color:#0C447C}
+.br{background:#ffebee;color:#791F1F}.ba{background:#fff3e0;color:#633806}
+.bgr{background:#f5f5f5;color:#444}.bactive{background:#e8f5e9;color:#1a5c28}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--txm);padding:9px 14px;border-bottom:1px solid var(--bdr);background:var(--cream);text-align:left;white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--bdr);color:var(--tx1);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(0,0,0,0.01)}
+.mono{font-family:var(--fm);font-size:11px}
+.txm{color:var(--txm)}.txr{color:var(--red)}.txg{color:var(--green)}
+.form-section{background:white;border-radius:var(--rl);border:1px solid var(--bdr);margin-bottom:16px;overflow:hidden}
+.form-body{padding:20px}
+.form-row{display:grid;gap:12px}.cols2{grid-template-columns:1fr 1fr}.cols3{grid-template-columns:1fr 1fr 1fr}
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:11px;font-weight:500;color:var(--tx2);margin-bottom:4px}
+input.fi,select.fi,textarea.fi{width:100%;padding:8px 11px;border-radius:6px;border:1px solid var(--bdrm);font-size:13px;font-family:var(--fb);color:var(--tx1);background:white;outline:none;transition:.13s}
+input.fi:focus,select.fi:focus,textarea.fi:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(58,125,62,0.09)}
+textarea.fi{resize:vertical;min-height:80px}
+.empty{text-align:center;padding:44px 20px;color:var(--txm);font-size:13px}
+.empty-icon{font-size:28px;margin-bottom:10px;opacity:.3}
+.note-item{background:white;border-radius:var(--rl);border:1px solid var(--bdr);padding:16px 20px;margin-bottom:10px}
+.hint{background:#f0faf2;border:1px solid #b7dfc2;border-radius:var(--r);padding:10px 14px;font-size:12px;color:#1e6b2e;margin-bottom:14px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--forest);color:white;padding:11px 18px;border-radius:var(--r);font-size:12px;font-weight:500;display:none;align-items:center;gap:7px;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+.toast.show{display:flex}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo-area">
+      <div class="logo-name">Horode Farms</div>
+      <div class="logo-sub">Farm Manager</div>
+    </div>
+    <nav class="nav-area">
+      <div class="nav-sec">Overview</div>
+      <button class="nav-item active" onclick="goPage('dashboard',this)"><span class="nav-icon">&#9632;</span>Dashboard</button>
+      <button class="nav-item" onclick="goPage('expenses',this)"><span class="nav-icon">&#8358;</span>Expenses</button>
+      <button class="nav-item" onclick="goPage('sales',this)"><span class="nav-icon">&#8593;</span>Sales</button>
+      <button class="nav-item" onclick="goPage('casualties',this)"><span class="nav-icon">&#10005;</span>Casualties</button>
+      <button class="nav-item" onclick="goPage('notes',this)"><span class="nav-icon">&#9999;</span>Notes</button>
+    </nav>
+    <div class="batch-area">
+      <div class="batch-lbl">Batches</div>
+      <div class="batch-pill"><span>2026B</span><span class="batch-dot"></span></div>
+      <button class="batch-add" onclick="toast('New batch modal — in full app')">+ New batch</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="ptitle">Dashboard</div>
+        <div class="page-sub" id="psub">Batch 2026B &middot; Real-time overview</div>
+      </div>
+      <div class="topbar-right"><div>HORODE FARMS</div><div>Farm Manager v1.0</div></div>
+    </div>
+
+    <div class="body">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="p-dashboard">
+        <div class="row-between">
+          <div>
+            <span style="font-size:15px;font-weight:500;color:var(--forest)">Batch 2026B</span>
+            <span class="badge bactive" style="margin-left:8px;vertical-align:middle">active</span>
+            <div style="font-size:11px;color:var(--txm);margin-top:3px">Broiler &middot; Stocked 10/04/2026 &middot; Day 1</div>
+          </div>
+          <button class="btn btn-o btn-sm" onclick="toast('Full report exported as CSV')">Export full report</button>
+        </div>
+        <div class="metrics">
+          <div class="mc acc"><div class="mc-lbl">Total expenses</div><div class="mc-val">&#8358;578,700</div><div class="mc-sub">6 entries</div></div>
+          <div class="mc"><div class="mc-lbl">Total revenue</div><div class="mc-val">&#8358;0</div><div class="mc-sub">0 sales</div></div>
+          <div class="mc"><div class="mc-lbl">Net P&amp;L</div><div class="mc-val" style="color:var(--red)">-&#8358;578k</div><div class="mc-sub">Active cycle</div></div>
+          <div class="mc"><div class="mc-lbl">Casualties</div><div class="mc-val">0</div><div class="mc-sub">0 incidents</div></div>
+        </div>
+        <div class="section-grid">
+          <div class="card" style="margin-bottom:0">
+            <div class="ch"><span class="ct">Expense trend</span></div>
+            <div class="cb">
+              <svg width="100%" height="150" viewBox="0 0 300 150" style="overflow:visible">
+                <line x1="0" y1="140" x2="300" y2="140" stroke="var(--bdr)" stroke-width="1"/>
+                <line x1="0" y1="100" x2="300" y2="100" stroke="var(--bdr)" stroke-width="0.5" stroke-dasharray="4,4"/>
+                <line x1="0" y1="60" x2="300" y2="60" stroke="var(--bdr)" stroke-width="0.5" stroke-dasharray="4,4"/>
+                <text x="55" y="149" font-size="9" fill="#7a8272" font-family="DM Mono,monospace" text-anchor="middle">09 Apr</text>
+                <text x="205" y="149" font-size="9" fill="#7a8272" font-family="DM Mono,monospace" text-anchor="middle">10 Apr</text>
+                <rect x="20" y="30" width="70" height="110" rx="5" fill="#3a7d3e" opacity=".8"/>
+                <rect x="150" y="55" width="70" height="85" rx="5" fill="#3a7d3e" opacity=".6"/>
+                <text x="55" y="24" font-size="9" fill="#27500A" text-anchor="middle" font-family="DM Mono,monospace">&#8358;317k</text>
+                <text x="185" y="49" font-size="9" fill="#27500A" text-anchor="middle" font-family="DM Mono,monospace">&#8358;261k</text>
+              </svg>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="ch"><span class="ct">By category</span></div>
+            <div class="cb">
+              <svg width="100%" height="150" viewBox="0 0 280 150">
+                <circle cx="70" cy="72" r="52" fill="none" stroke="#eee" stroke-width="22"/>
+                <circle cx="70" cy="72" r="52" fill="none" stroke="#3a7d3e" stroke-width="22" stroke-dasharray="168 158" stroke-dashoffset="0" transform="rotate(-90 70 72)"/>
+                <circle cx="70" cy="72" r="52" fill="none" stroke="#378ADD" stroke-width="22" stroke-dasharray="108 218" stroke-dashoffset="-168" transform="rotate(-90 70 72)"/>
+                <circle cx="70" cy="72" r="52" fill="none" stroke="#E24B4A" stroke-width="22" stroke-dasharray="16 310" stroke-dashoffset="-276" transform="rotate(-90 70 72)"/>
+                <circle cx="70" cy="72" r="52" fill="none" stroke="#BA7517" stroke-width="22" stroke-dasharray="5 321" stroke-dashoffset="-292" transform="rotate(-90 70 72)"/>
+                <circle cx="70" cy="72" r="52" fill="none" stroke="#888780" stroke-width="22" stroke-dasharray="9 317" stroke-dashoffset="-297" transform="rotate(-90 70 72)"/>
+                <circle cx="70" cy="72" r="33" fill="white"/>
+                <text x="70" y="69" text-anchor="middle" font-size="10" fill="#0f2010" font-family="DM Serif Display,serif" font-weight="bold">578k</text>
+                <text x="70" y="81" text-anchor="middle" font-size="9" fill="#7a8272" font-family="Outfit,sans-serif">total</text>
+                <g font-size="11" font-family="Outfit,sans-serif">
+                  <rect x="148" y="16" width="9" height="9" rx="2" fill="#3a7d3e"/><text x="162" y="25" fill="#4a5240">Birds — 52%</text>
+                  <rect x="148" y="34" width="9" height="9" rx="2" fill="#378ADD"/><text x="162" y="43" fill="#4a5240">Feed — 42%</text>
+                  <rect x="148" y="52" width="9" height="9" rx="2" fill="#E24B4A"/><text x="162" y="61" fill="#4a5240">Health — 3%</text>
+                  <rect x="148" y="70" width="9" height="9" rx="2" fill="#BA7517"/><text x="162" y="79" fill="#4a5240">Logistics — 1%</text>
+                  <rect x="148" y="88" width="9" height="9" rx="2" fill="#888780"/><text x="162" y="97" fill="#4a5240">Other — 3%</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><span class="ct">Recent activity</span></div>
+          <table>
+            <thead><tr><th>Date</th><th>Type</th><th>Description</th><th style="text-align:right">Value</th></tr></thead>
+            <tbody>
+              <tr><td class="mono txm">10/04/2026</td><td><span class="badge ba">expense</span></td><td>Transport</td><td class="mono txr" style="text-align:right">&#8358;4,200</td></tr>
+              <tr><td class="mono txm">10/04/2026</td><td><span class="badge br">expense</span></td><td>Drugs / medication</td><td class="mono txr" style="text-align:right">&#8358;15,000</td></tr>
+              <tr><td class="mono txm">10/04/2026</td><td><span class="badge bb">expense</span></td><td>Starter &amp; grower feeds (10 bags)</td><td class="mono txr" style="text-align:right">&#8358;225,000</td></tr>
+              <tr><td class="mono txm">09/04/2026</td><td><span class="badge bg">expense</span></td><td>Charcoal (1 bag)</td><td class="mono txr" style="text-align:right">&#8358;17,000</td></tr>
+              <tr><td class="mono txm">09/04/2026</td><td><span class="badge bg">expense</span></td><td>Day-old birds (4 cartons)</td><td class="mono txr" style="text-align:right">&#8358;300,000</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EXPENSES -->
+      <div class="page" id="p-expenses">
+        <div class="row-between">
+          <div><div style="font-size:15px;font-weight:500;color:var(--forest)">Expenses</div><div style="font-size:11px;color:var(--txm)">Batch 2026B &middot; Total: <strong>&#8358;578,700</strong></div></div>
+          <div class="flex gap2">
+            <button class="btn btn-o btn-sm" onclick="toast('Import CSV — select a file')">Import CSV</button>
+            <button class="btn btn-o btn-sm" onclick="toast('Expenses CSV exported')">Export CSV</button>
+            <button class="btn btn-p btn-sm" onclick="toggleForm('ef')">+ Add expense</button>
+          </div>
+        </div>
+        <div id="ef" class="form-section" style="display:none">
+          <div class="ch"><span class="ct">New expense</span></div>
+          <div class="form-body">
+            <div class="form-row cols3">
+              <div class="fg"><label class="fl">Date</label><input class="fi" type="date" value="2026-04-10"/></div>
+              <div class="fg"><label class="fl">Category</label><select class="fi"><option>Birds</option><option>Feed</option><option>Health</option><option>Logistics</option><option>Other</option></select></div>
+              <div class="fg"><label class="fl">Amount (&#8358;) *</label><input class="fi" type="number" placeholder="0"/></div>
+            </div>
+            <div class="fg"><label class="fl">Description *</label><input class="fi" placeholder="e.g. Starter feed 10 bags"/></div>
+            <div class="flex gap2" style="justify-content:flex-end">
+              <button class="btn btn-o btn-sm" onclick="toggleForm('ef')">Cancel</button>
+              <button class="btn btn-g btn-sm" onclick="toast('Expense saved');toggleForm('ef')">Save expense</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch">
+            <span class="ct">6 expenses</span>
+            <div class="flex gap2 flex-wrap">
+              <span class="badge bactive" style="cursor:pointer;padding:3px 10px">All</span>
+              <span class="badge bg" style="cursor:pointer;padding:3px 10px">Birds</span>
+              <span class="badge bb" style="cursor:pointer;padding:3px 10px">Feed</span>
+              <span class="badge br" style="cursor:pointer;padding:3px 10px">Health</span>
+              <span class="badge ba" style="cursor:pointer;padding:3px 10px">Logistics</span>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Date</th><th>Description</th><th>Category</th><th style="text-align:right">Amount (&#8358;)</th><th></th></tr></thead>
+            <tbody>
+              <tr><td class="mono txm">10/04/2026</td><td>Transport</td><td><span class="badge ba">Logistics</span></td><td class="mono" style="text-align:right">4,200</td><td><button class="btn btn-d btn-sm" onclick="toast('Expense deleted')" style="padding:3px 8px">&#10005;</button></td></tr>
+              <tr><td class="mono txm">10/04/2026</td><td>Drugs / medication</td><td><span class="badge br">Health</span></td><td class="mono" style="text-align:right">15,000</td><td><button class="btn btn-d btn-sm" onclick="toast('Expense deleted')" style="padding:3px 8px">&#10005;</button></td></tr>
+              <tr><td class="mono txm">10/04/2026</td><td>Chikun feeds</td><td><span class="badge bb">Feed</span></td><td class="mono" style="text-align:right">17,500</td><td><button class="btn btn-d btn-sm" onclick="toast('Expense deleted')" style="padding:3px 8px">&#10005;</button></td></tr>
+              <tr><td class="mono txm">10/04/2026</td><td>Starter &amp; grower feeds (10 bags)</td><td><span class="badge bb">Feed</span></td><td class="mono" style="text-align:right">225,000</td><td><button class="btn btn-d btn-sm" onclick="toast('Expense deleted')" style="padding:3px 8px">&#10005;</button></td></tr>
+              <tr><td class="mono txm">09/04/2026</td><td>Charcoal (1 bag)</td><td><span class="badge bgr">Other</span></td><td class="mono" style="text-align:right">17,000</td><td><button class="btn btn-d btn-sm" onclick="toast('Expense deleted')" style="padding:3px 8px">&#10005;</button></td></tr>
+              <tr><td class="mono txm">09/04/2026</td><td>Day-old birds (4 cartons)</td><td><span class="badge bg">Birds</span></td><td class="mono" style="text-align:right">300,000</td><td><button class="btn btn-d btn-sm" onclick="toast('Expense deleted')" style="padding:3px 8px">&#10005;</button></td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="3" style="text-align:right;font-size:11px;color:var(--txm);padding:12px 14px;font-weight:600">Total</td><td style="text-align:right;padding:12px 14px;font-weight:700;font-family:var(--fm);font-size:14px">578,700</td><td></td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- SALES -->
+      <div class="page" id="p-sales">
+        <div class="row-between">
+          <div><div style="font-size:15px;font-weight:500;color:var(--forest)">Sales</div><div style="font-size:11px;color:var(--txm)">Batch 2026B &middot; Revenue: <strong>&#8358;0</strong></div></div>
+          <div class="flex gap2">
+            <button class="btn btn-o btn-sm" onclick="toast('Sales CSV imported')">Import CSV</button>
+            <button class="btn btn-o btn-sm" onclick="toast('Sales CSV exported')">Export CSV</button>
+            <button class="btn btn-p btn-sm" onclick="toggleForm('sf')">+ Record sale</button>
+          </div>
+        </div>
+        <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
+          <div class="mc acc"><div class="mc-lbl">Total revenue</div><div class="mc-val">&#8358;0</div><div class="mc-sub">0 transactions</div></div>
+          <div class="mc"><div class="mc-lbl">Birds sold</div><div class="mc-val">0</div></div>
+          <div class="mc"><div class="mc-lbl">Avg. unit price</div><div class="mc-val">&#8212;</div><div class="mc-sub">per bird</div></div>
+        </div>
+        <div id="sf" class="form-section" style="display:none">
+          <div class="ch"><span class="ct">Record sale</span></div>
+          <div class="form-body">
+            <div class="form-row cols3">
+              <div class="fg"><label class="fl">Date</label><input class="fi" type="date" value="2026-04-10"/></div>
+              <div class="fg"><label class="fl">Qty (birds) *</label><input class="fi" type="number" placeholder="0"/></div>
+              <div class="fg"><label class="fl">Unit price (&#8358;) *</label><input class="fi" type="number" placeholder="0"/></div>
+            </div>
+            <div class="form-row cols2">
+              <div class="fg"><label class="fl">Description</label><input class="fi" placeholder="e.g. Live birds — market sale"/></div>
+              <div class="fg"><label class="fl">Buyer</label><input class="fi" placeholder="Buyer name or market"/></div>
+            </div>
+            <div class="flex gap2" style="justify-content:flex-end">
+              <button class="btn btn-o btn-sm" onclick="toggleForm('sf')">Cancel</button>
+              <button class="btn btn-g btn-sm" onclick="toast('Sale saved');toggleForm('sf')">Save sale</button>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="empty"><div class="empty-icon">&#8593;</div>No sales recorded yet — record your first sale when birds are sold</div></div>
+      </div>
+
+      <!-- CASUALTIES -->
+      <div class="page" id="p-casualties">
+        <div class="row-between">
+          <div><div style="font-size:15px;font-weight:500;color:var(--forest)">Casualties</div><div style="font-size:11px;color:var(--txm)">Batch 2026B &middot; Total deaths: <strong style="color:var(--red)">0</strong></div></div>
+          <div class="flex gap2">
+            <button class="btn btn-o btn-sm" onclick="toast('Casualties CSV exported')">Export CSV</button>
+            <button class="btn btn-p btn-sm" onclick="toggleForm('cf')">+ Record casualty</button>
+          </div>
+        </div>
+        <div class="metrics" style="grid-template-columns:repeat(3,1fr)">
+          <div class="mc" style="border-left:3px solid var(--red);border-radius:0 var(--rl) var(--rl) 0"><div class="mc-lbl">Total deaths</div><div class="mc-val" style="color:var(--red)">0</div><div class="mc-sub">0 incidents</div></div>
+          <div class="mc"><div class="mc-lbl">Mortality rate</div><div class="mc-val">&#8212;</div><div class="mc-sub">set qty in batch</div></div>
+          <div class="mc"><div class="mc-lbl">Est. alive</div><div class="mc-val">&#8212;</div></div>
+        </div>
+        <div id="cf" class="form-section" style="display:none">
+          <div class="ch"><span class="ct">Record casualty</span></div>
+          <div class="form-body">
+            <div class="form-row cols3">
+              <div class="fg"><label class="fl">Date</label><input class="fi" type="date" value="2026-04-10"/></div>
+              <div class="fg"><label class="fl">Count *</label><input class="fi" type="number" placeholder="0" min="1"/></div>
+              <div class="fg"><label class="fl">Cause</label><select class="fi"><option>Unknown</option><option>Disease</option><option>Predator</option><option>Heat stress</option><option>Cold stress</option><option>Injury</option><option>Other</option></select></div>
+            </div>
+            <div class="fg"><label class="fl">Notes</label><input class="fi" placeholder="Additional details..."/></div>
+            <div class="flex gap2" style="justify-content:flex-end">
+              <button class="btn btn-o btn-sm" onclick="toggleForm('cf')">Cancel</button>
+              <button class="btn btn-sm" style="background:var(--red);color:white;border:none;padding:5px 11px;border-radius:var(--r);font-size:11px;cursor:pointer;font-family:var(--fb)" onclick="toast('Casualty saved');toggleForm('cf')">Save</button>
+            </div>
+          </div>
+        </div>
+        <div class="card"><div class="empty"><div class="empty-icon">&#10005;</div>No casualty incidents recorded — looking good!</div></div>
+      </div>
+
+      <!-- NOTES -->
+      <div class="page" id="p-notes">
+        <div class="row-between">
+          <div><div style="font-size:15px;font-weight:500;color:var(--forest)">Notes</div><div style="font-size:11px;color:var(--txm)">Batch 2026B &middot; 0 notes</div></div>
+          <button class="btn btn-p btn-sm" onclick="toggleForm('nf')">+ Add note</button>
+        </div>
+        <div id="nf" class="form-section" style="display:none">
+          <div class="ch"><span class="ct">New note</span></div>
+          <div class="form-body">
+            <div class="form-row cols3">
+              <div class="fg"><label class="fl">Date</label><input class="fi" type="date" value="2026-04-10"/></div>
+              <div class="fg"><label class="fl">Tag</label><select class="fi"><option>General</option><option>Health</option><option>Feed</option><option>Growth</option><option>Sales</option><option>Vet</option><option>Urgent</option></select></div>
+              <div class="fg"><label class="fl">Title (optional)</label><input class="fi" placeholder="Short title..."/></div>
+            </div>
+            <div class="fg"><label class="fl">Note *</label><textarea class="fi" placeholder="Write your note here..."></textarea></div>
+            <div class="flex gap2" style="justify-content:flex-end">
+              <button class="btn btn-o btn-sm" onclick="toggleForm('nf')">Cancel</button>
+              <button class="btn btn-g btn-sm" onclick="toast('Note saved');toggleForm('nf')">Save note</button>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap2" style="flex-wrap:wrap;margin-bottom:14px">
+          <span class="badge bactive" style="cursor:pointer;padding:4px 12px">All</span>
+          <span class="badge bgr" style="cursor:pointer;padding:4px 12px">General</span>
+          <span class="badge br" style="cursor:pointer;padding:4px 12px">Health</span>
+          <span class="badge ba" style="cursor:pointer;padding:4px 12px">Urgent</span>
+          <span class="badge bb" style="cursor:pointer;padding:4px 12px">Feed</span>
+          <span class="badge bg" style="cursor:pointer;padding:4px 12px">Growth</span>
+        </div>
+        <div class="card"><div class="empty"><div class="empty-icon">&#9999;</div>No notes yet — add observations, health updates, and reminders here</div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="tst"><span style="color:var(--green-glow)">&#10003;</span><span id="tmsg"></span></div>
+
+<script>
+const pages={
+  dashboard:{title:'Dashboard',sub:'Batch 2026B \u00B7 Real-time overview'},
+  expenses:{title:'Expenses',sub:'Batch 2026B \u00B7 Track all costs for this batch'},
+  sales:{title:'Sales',sub:'Batch 2026B \u00B7 Record bird sales and revenue'},
+  casualties:{title:'Casualties',sub:'Batch 2026B \u00B7 Log bird deaths and causes'},
+  notes:{title:'Notes',sub:'Batch 2026B \u00B7 Observations and farm notes'}
+};
+function goPage(id,el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('p-'+id).classList.add('active');
+  document.getElementById('ptitle').textContent=pages[id].title;
+  document.getElementById('psub').textContent=pages[id].sub;
+}
+function toggleForm(id){const f=document.getElementById(id);f.style.display=f.style.display==='none'?'block':'none';}
+let tt;
+function toast(msg){
+  const t=document.getElementById('tst');
+  document.getElementById('tmsg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(tt);
+  tt=setTimeout(()=>t.classList.remove('show'),2400);
+}
+</script>
+</body>
+</html>
